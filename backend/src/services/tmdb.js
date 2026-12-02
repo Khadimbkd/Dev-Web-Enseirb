@@ -1,5 +1,6 @@
 const { LRUCache } = require('lru-cache');
 const { httpError } = require('../utils/httpError');
+const logger = require('../utils/logger');
 
 const API_URL = 'https://api.themoviedb.org/3';
 
@@ -22,18 +23,18 @@ async function tmdbGet(path, params = {}) {
   try {
     res = await fetch(url, { signal: AbortSignal.timeout(5000) });
   } catch (err) {
-    console.error('Appel TMDB échoué :', err.message);
+    logger.error({ err: err.message }, 'Appel TMDB échoué');
     throw unavailable();
   }
   if (res.status === 404) throw notFound();
   if (!res.ok) {
-    console.error(`Appel TMDB échoué : TMDB ${res.status}`);
+    logger.error({ status: res.status }, 'Appel TMDB échoué');
     throw unavailable();
   }
   try {
     return await res.json();
   } catch (err) {
-    console.error('Réponse TMDB illisible :', err.message);
+    logger.error({ err: err.message }, 'Réponse TMDB illisible');
     throw unavailable();
   }
 }
@@ -41,10 +42,10 @@ async function tmdbGet(path, params = {}) {
 async function cached(key, load) {
   const hit = cache.get(key);
   if (hit) {
-    console.log(`Cache HIT "${key}"`);
+    logger.info({ cache: 'HIT', key }, 'Cache HIT');
     return hit;
   }
-  console.log(`Cache MISS "${key}"`);
+  logger.info({ cache: 'MISS', key }, 'Cache MISS');
   const value = await load();
   cache.set(key, value);
   return value;
