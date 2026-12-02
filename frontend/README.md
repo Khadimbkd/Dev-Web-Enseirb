@@ -5,7 +5,7 @@ Interface Vue 3 de SeenFlix, « le carnet du cinéphile » : recherche de films 
 ## Prérequis
 
 - Node.js `^22.18` ou `>=24.12`
-- Le backend SeenFlix lancé (par défaut sur `http://localhost:3000`, voir `../backend/README.md`)
+- Le backend SeenFlix lancé (par défaut sur `http://localhost:3000`, voir le [README principal](../README.md))
 
 ## Installation et lancement
 
