@@ -178,6 +178,70 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
 
+    patch:
+      tags: [Favorites]
+      summary: Modifie la note et/ou le commentaire d'un favori
+      description: Au moins un champ. `null` (ou un commentaire vide) efface la valeur.
+      x-status: implemented
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FavoriteUpdate' }
+      responses:
+        '200':
+          description: Favori modifié
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Favorite' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Favori introuvable ou appartenant à un autre utilisateur (code `FAVORITE_NOT_FOUND`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /movies/{type}/{id}:
+    get:
+      tags: [Movies]
+      summary: Fiche détaillée d'un film ou d'une série (proxy TMDB)
+      description: Route publique, mise en cache (TTL ~10 min, clé `type:id`).
+      x-status: implemented
+      parameters:
+        - in: path
+          name: type
+          required: true
+          schema: { type: string, enum: [movie, tv] }
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '200':
+          description: Fiche de l'œuvre
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MediaDetails' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404':
+          description: Œuvre introuvable sur TMDB (code `MEDIA_NOT_FOUND`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '500':
+          description: Erreur serveur ou API externe indisponible
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
   /movies/search:
     get:
       tags: [Movies]
@@ -293,3 +357,37 @@ components:
         overview: { type: string }
         posterPath: { type: string, nullable: true }
         releaseDate: { type: string, nullable: true }
+
+    FavoriteUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        rating: { type: integer, minimum: 1, maximum: 5, nullable: true }
+        comment: { type: string, maxLength: 500, nullable: true }
+
+    MediaDetails:
+      type: object
+      properties:
+        tmdbId: { type: integer }
+        type: { type: string, enum: [movie, tv] }
+        title: { type: string }
+        originalTitle: { type: string, nullable: true }
+        tagline: { type: string, nullable: true }
+        overview: { type: string }
+        posterPath: { type: string, nullable: true }
+        backdropPath: { type: string, nullable: true }
+        releaseDate: { type: string, nullable: true }
+        runtime: { type: integer, nullable: true, description: Minutes (durée d'un épisode pour une série) }
+        seasons: { type: integer, nullable: true }
+        genres: { type: array, items: { type: string } }
+        voteAverage: { type: number, nullable: true }
+        directors: { type: array, items: { type: string } }
+        cast:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              character: { type: string, nullable: true }
+              profilePath: { type: string, nullable: true }

@@ -4,7 +4,7 @@ const requireAuth = require('../middlewares/requireAuth');
 const { httpError } = require('../utils/httpError');
 const { isUniqueViolation } = require('../utils/dbErrors');
 const { validationError } = require('../utils/validationError');
-const { listFavorites, addFavorite, removeFavorite } = require('../models/favorites');
+const { listFavorites, addFavorite, removeFavorite, updateFavorite } = require('../models/favorites');
 
 const router = express.Router();
 
@@ -17,6 +17,19 @@ const favoriteInputSchema = z.strictObject({
   rating: z.number().int().min(1).max(5).optional(),
   comment: z.string().trim().max(500).optional(),
 });
+
+const favoriteUpdateSchema = z
+  .strictObject({
+    rating: z.number().int().min(1).max(5).nullable().optional(),
+    comment: z
+      .string()
+      .trim()
+      .max(500)
+      .nullable()
+      .optional()
+      .transform((c) => (c === '' ? null : c)),
+  })
+  .refine((body) => body.rating !== undefined || body.comment !== undefined, 'Aucun champ à modifier');
 
 // Les paramètres d'URL sont des chaînes : seuls les entiers positifs écrits en chiffres sont acceptés.
 const favoriteIdSchema = z
@@ -57,6 +70,17 @@ router.post('/favorites', validateFavoriteInput, async (req, res, next) => {
     }
     next(err);
   }
+});
+
+router.patch('/favorites/:id', validateFavoriteId, async (req, res, next) => {
+  const result = favoriteUpdateSchema.safeParse(req.body);
+  if (!result.success) return next(validationError(result.error));
+  const changes = Object.fromEntries(Object.entries(result.data).filter(([, v]) => v !== undefined));
+  const favorite = await updateFavorite(req.favoriteId, req.user.id, changes);
+  if (!favorite) {
+    return next(httpError(404, 'FAVORITE_NOT_FOUND', 'Favori introuvable'));
+  }
+  res.json(favorite);
 });
 
 // 404 aussi quand le favori appartient à un autre utilisateur : on ne révèle pas son existence.

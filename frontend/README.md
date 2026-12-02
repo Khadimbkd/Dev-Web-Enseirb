@@ -1,44 +1,71 @@
-# frontend
+# SeenFlix — frontend
 
-This template should help get you started developing with Vue 3 in Vite.
+Interface Vue 3 de SeenFlix, « le carnet du cinéphile » : recherche de films et de séries (TMDB via le backend), fiches détaillées, carnet de favoris avec note sur 5 et annotation.
 
-## Recommended IDE Setup
+## Prérequis
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+- Node.js `^22.18` ou `>=24.12`
+- Le backend SeenFlix lancé (par défaut sur `http://localhost:3000`, voir `../backend/README.md`)
 
-## Recommended Browser Setup
-
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
+## Installation et lancement
 
 ```sh
 npm install
+cp .env.example .env.local   # facultatif : à adapter si le backend n’est pas sur le port 3000
+npm run dev                  # http://localhost:5173
 ```
 
-### Compile and Hot-Reload for Development
+Compte de démonstration : `alice@example.org` / `Passw0rd!`.
 
-```sh
-npm run dev
+## Variables d’environnement
+
+| Variable       | Rôle                   | Valeur par défaut       |
+| -------------- | ---------------------- | ----------------------- |
+| `VITE_API_URL` | URL de base du backend | `http://localhost:3000` |
+
+Le backend n’autorise par défaut que l’origine `http://localhost:5173` (CORS).
+
+## Scripts
+
+| Commande            | Effet                                          |
+| ------------------- | ---------------------------------------------- |
+| `npm run dev`       | serveur de développement Vite                  |
+| `npm run build`     | build de production dans `dist/`               |
+| `npm run preview`   | sert le build de production                    |
+| `npm run test:unit` | tests unitaires Vitest (`-- --run` sans watch) |
+| `npm run format`    | formatage Prettier de `src/`                   |
+
+## Structure
+
+```
+src/
+├── api/          client axios (jeton Bearer, renouvellement automatique) et appels REST
+├── stores/       Pinia : auth (session persistée), favorites, media (cache des fiches)
+├── router/       routes, garde d’authentification, titres de page
+├── views/        Accueil, Connexion/Inscription, Recherche, Fiche, Mon carnet, 404
+├── components/   en-tête, pied de page, billets, planche contact, notation…
+├── composables/  useDocumentTitle
+├── lib/          fonctions pures : format, erreurs, redirection, tri/filtre, validation
+├── assets/       main.css (variables de design, styles de base)
+└── __tests__/    tests unitaires
 ```
 
-### Compile and Minify for Production
+## Routes
 
-```sh
-npm run build
-```
+| Chemin                       | Page                                            |
+| ---------------------------- | ----------------------------------------------- |
+| `/`                          | accueil                                         |
+| `/connexion`, `/inscription` | authentification (`/login` redirige)            |
+| `/recherche?q=…`             | recherche (la requête reste dans l’URL)         |
+| `/oeuvre/:type/:id`          | fiche d’un film (`movie`) ou d’une série (`tv`) |
+| `/favoris`                   | carnet de favoris (protégé)                     |
 
-### Run Unit Tests with [Vitest](https://vitest.dev/)
+## Session
 
-```sh
-npm run test:unit
-```
+Les jetons (`accessToken`, `refreshToken`) et l’e-mail sont stockés dans le `localStorage`. Quand une requête reçoit une 401, le client appelle une seule fois `POST /auth/refresh` (appel partagé entre les requêtes simultanées), enregistre les nouveaux jetons puis rejoue la requête. Si le renouvellement échoue, la session est vidée et l’utilisateur est renvoyé vers `/connexion?redirect=…`.
+
+## Design
+
+Direction « programme de ciné-club » : papier ivoire et encre, une seule couleur d’accent vermillon, typographies Fraunces (titres), Archivo Narrow (interface) et IBM Plex Mono (métadonnées), auto-hébergées via `@fontsource`. Un thème sombre « salle obscure » suit `prefers-color-scheme`, et les animations sont désactivées avec `prefers-reduced-motion`.
+
+Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB.

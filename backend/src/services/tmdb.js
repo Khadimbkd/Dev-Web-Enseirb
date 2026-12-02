@@ -1,9 +1,54 @@
 const { LRUCache } = require('lru-cache');
 const { httpError } = require('../utils/httpError');
 
-const SEARCH_URL = 'https://api.themoviedb.org/3/search/multi';
+const API_URL = 'https://api.themoviedb.org/3';
 
 const cache = new LRUCache({ max: 500, ttl: 10 * 60 * 1000 });
+
+function unavailable() {
+  return httpError(500, 'TMDB_UNAVAILABLE', 'API externe indisponible');
+}
+
+function notFound() {
+  return httpError(404, 'MEDIA_NOT_FOUND', 'Œuvre introuvable');
+}
+
+async function tmdbGet(path, params = {}) {
+  if (!process.env.TMDB_API_KEY) throw unavailable();
+  const url = new URL(API_URL + path);
+  url.search = new URLSearchParams({ api_key: process.env.TMDB_API_KEY, language: 'fr-FR', ...params });
+
+  let res;
+  try {
+    res = await fetch(url, { signal: AbortSignal.timeout(5000) });
+  } catch (err) {
+    console.error('Appel TMDB échoué :', err.message);
+    throw unavailable();
+  }
+  if (res.status === 404) throw notFound();
+  if (!res.ok) {
+    console.error(`Appel TMDB échoué : TMDB ${res.status}`);
+    throw unavailable();
+  }
+  try {
+    return await res.json();
+  } catch (err) {
+    console.error('Réponse TMDB illisible :', err.message);
+    throw unavailable();
+  }
+}
+
+async function cached(key, load) {
+  const hit = cache.get(key);
+  if (hit) {
+    console.log(`Cache HIT "${key}"`);
+    return hit;
+  }
+  console.log(`Cache MISS "${key}"`);
+  const value = await load();
+  cache.set(key, value);
+  return value;
+}
 
 function toResult(item) {
   return {
@@ -16,45 +61,53 @@ function toResult(item) {
   };
 }
 
-function unavailable() {
-  return httpError(500, 'TMDB_UNAVAILABLE', 'API externe indisponible');
+function toDetails(item, type) {
+  return {
+    tmdbId: item.id,
+    type,
+    title: item.title || item.name,
+    originalTitle: item.original_title || item.original_name || null,
+    tagline: item.tagline || null,
+    overview: item.overview || '',
+    posterPath: item.poster_path || null,
+    backdropPath: item.backdrop_path || null,
+    releaseDate: item.release_date || item.first_air_date || null,
+    runtime: item.runtime ?? item.episode_run_time?.[0] ?? null,
+    seasons: item.number_of_seasons ?? null,
+    genres: (item.genres || []).map((g) => g.name),
+    voteAverage: item.vote_average ?? null,
+    directors: (item.credits?.crew || [])
+      .filter((p) => p.job === 'Director')
+      .map((p) => p.name)
+      .concat((item.created_by || []).map((p) => p.name))
+      .slice(0, 3),
+    cast: (item.credits?.cast || []).slice(0, 8).map((p) => ({
+      name: p.name,
+      character: p.character || null,
+      profilePath: p.profile_path || null,
+    })),
+  };
 }
 
-async function fetchResults(query) {
-  if (!process.env.TMDB_API_KEY) throw unavailable();
-  const url = new URL(SEARCH_URL);
-  url.search = new URLSearchParams({ api_key: process.env.TMDB_API_KEY, query, language: 'fr-FR' });
-
-  let body;
-  try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
-    if (!res.ok) throw new Error(`TMDB ${res.status}`);
-    body = await res.json();
-  } catch (err) {
-    console.error('Appel TMDB échoué :', err.message);
-    throw unavailable();
-  }
-
-  return body.results
-    .filter((item) => item.media_type === 'movie' || item.media_type === 'tv')
-    .map(toResult);
-}
-
-async function searchMedia(query) {
+function searchMedia(query) {
   const key = query.toLowerCase();
-  const cached = cache.get(key);
-  if (cached) {
-    console.log(`Cache HIT "${key}"`);
-    return cached;
-  }
-  console.log(`Cache MISS "${key}"`);
-  const results = await fetchResults(query);
-  cache.set(key, results);
-  return results;
+  return cached(key, async () => {
+    const body = await tmdbGet('/search/multi', { query });
+    return (body.results || [])
+      .filter((item) => item.media_type === 'movie' || item.media_type === 'tv')
+      .map(toResult);
+  });
+}
+
+function getMediaDetails(type, tmdbId) {
+  return cached(`${type}:${tmdbId}`, async () => {
+    const body = await tmdbGet(`/${type}/${tmdbId}`, { append_to_response: 'credits' });
+    return toDetails(body, type);
+  });
 }
 
 function clearCache() {
   cache.clear();
 }
 
-module.exports = { searchMedia, clearCache };
+module.exports = { searchMedia, getMediaDetails, clearCache };

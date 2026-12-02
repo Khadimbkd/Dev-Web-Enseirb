@@ -167,3 +167,42 @@ describe('DELETE /me/favorites/:id', () => {
     expect(query).not.toHaveBeenCalled();
   });
 });
+
+describe('PATCH /me/favorites/:id', () => {
+  it('met à jour la note et efface le commentaire vide', async () => {
+    const query = vi.spyOn(pool, 'query').mockResolvedValue({
+      rows: [{ id: 3, tmdb_id: 603, type: 'movie', rating: 2, comment: null, created_at: createdAt }],
+    });
+
+    const res = await request(app)
+      .patch('/me/favorites/3')
+      .set('Authorization', auth)
+      .send({ rating: 2, comment: '   ' });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ id: 3, rating: 2, comment: null });
+    expect(query.mock.calls[0][0]).toContain('SET rating = $3, comment = $4');
+    expect(query.mock.calls[0][1]).toEqual([3, USER_ID, 2, null]);
+  });
+
+  it('renvoie 404 si le favori n\'appartient pas à l\'utilisateur', async () => {
+    vi.spyOn(pool, 'query').mockResolvedValue({ rows: [] });
+
+    const res = await request(app).patch('/me/favorites/3').set('Authorization', auth).send({ rating: null });
+
+    expect(res.status).toBe(404);
+  });
+
+  it.each([
+    ['body vide', {}],
+    ['note hors limites', { rating: 9 }],
+    ['champ inconnu', { tmdbId: 1 }],
+  ])('renvoie 400 (%s)', async (_label, body) => {
+    const query = vi.spyOn(pool, 'query');
+
+    const res = await request(app).patch('/me/favorites/3').set('Authorization', auth).send(body);
+
+    expect(res.status).toBe(400);
+    expect(query).not.toHaveBeenCalled();
+  });
+});
