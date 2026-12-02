@@ -3,11 +3,7 @@
 Application web de recherche de films et de séries, avec une liste personnelle de favoris notés et annotés.
 Projet du module de développement web (R&I, 2A, ENSEIRB-MATMECA) ; le sujet complet est dans [`ProjetWeb.md`](ProjetWeb.md).
 
-| Membre | Rôle |
-|---|---|
-| Julien POULTIER | Frontend |
-| Khadim DIENG | Base de données |
-| Martin MOTZ | Backend |
+Équipe : Khadim DIENG, Martin MOTZ, Julien POULTIER.
 
 ![Page d’accueil](docs/screenshots/accueil.png)
 
