@@ -1,4 +1,6 @@
+const path = require('path');
 const express = require('express');
+const swaggerUi = require('swagger-ui-express');
 const cors = require('cors');
 const morgan = require('morgan');
 
@@ -18,6 +20,8 @@ app.use('/health', healthRoutes);
 app.use('/auth', authRoutes);
 app.use('/me', meRoutes);
 app.use('/movies', moviesRoutes);
+app.get('/openapi.yaml', (req, res) => res.sendFile(path.join(__dirname, '..', 'openapi.yaml')));
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(null, { swaggerOptions: { url: '/openapi.yaml' } }));
 
 app.use(notFound);
 app.use(errorHandler);
