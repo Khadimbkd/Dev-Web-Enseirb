@@ -191,14 +191,16 @@ psql "$DATABASE_URL"     # puis \dt, \d favorites, SELECT * FROM users; …
 | Partie | Outil | Résultat |
 |---|---|---|
 | Backend | Vitest + Supertest (base et TMDB simulées) | 57 tests, **96 %** des lignes couvertes |
-| Frontend | Vitest + Vue Test Utils (jsdom) | 41 tests |
+| Frontend | Vitest + Vue Test Utils (jsdom) | 214 tests, **97,7 %** des instructions couvertes |
 
-Côté backend, les tests couvrent l’inscription, la connexion et la rotation des refresh tokens, les routes de favoris (validation, 401, 404, 409), la recherche et le cache. Côté frontend : la session, le renouvellement automatique du jeton, la notation au clavier, les filtres et tris, la validation des formulaires et le nettoyage des redirections.
+Côté backend, les tests couvrent l’inscription, la connexion et la rotation des refresh tokens, les routes de favoris (validation, 401, 404, 409), la recherche et le cache. Côté frontend : la session, le renouvellement automatique du jeton, les stores (favoris, fiches), les gardes du routeur, les composants, les six vues (formulaires, recherche, favoris avec filtres et annulation du retrait, fiche), la notation au clavier et le nettoyage des redirections.
 
 ```bash
 cd backend && npm run test:coverage
-cd frontend && npm run test:unit -- --run
+cd frontend && npm run test:coverage
 ```
+
+Les tests et la couverture sont exécutés à chaque pull request par GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) ; le build du frontend y est vérifié aussi.
 
 ## Structure du dépôt
 
