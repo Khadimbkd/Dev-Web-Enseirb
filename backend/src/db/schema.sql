@@ -25,3 +25,9 @@ CREATE TABLE favorites (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (user_id, media_id)
 );
+
+CREATE TABLE refresh_tokens (
+  id         UUID        PRIMARY KEY,
+  user_id    INTEGER     NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at TIMESTAMPTZ NOT NULL
+);

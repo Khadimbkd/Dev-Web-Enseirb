@@ -4,7 +4,7 @@ info:
   version: 1.0.0
   description: |
     API REST de SeenFlix (sujet ProjetWeb.md, section 7.3).
-    Routes marquées `x-status: implemented` = déjà présentes dans le code, `x-status: todo` = à implémenter.
+    Routes marquées `x-status: implemented` = présentes dans le code.
     Priorités : niveau 1 (socle), niveau 2 (qualité), niveau 3 (bonus).
 
 servers:
@@ -38,7 +38,7 @@ paths:
       tags: [Auth]
       summary: Inscription d'un nouvel utilisateur
       description: Email unique, mot de passe hashé avec bcrypt. Niveau 1.
-      x-status: todo
+      x-status: implemented
       requestBody:
         required: true
         content:
@@ -62,7 +62,7 @@ paths:
       tags: [Auth]
       summary: Authentification
       description: Renvoie un access token (courte durée) et un refresh token. Niveau 1 (access seul) puis niveau 3 (refresh).
-      x-status: todo
+      x-status: implemented
       requestBody:
         required: true
         content:
@@ -82,7 +82,7 @@ paths:
       tags: [Auth]
       summary: Renouvelle l'access token
       description: Rotation du refresh token attendue (l'ancien est invalidé). Niveau 3.
-      x-status: todo
+      x-status: implemented
       requestBody:
         required: true
         content:
@@ -185,7 +185,7 @@ paths:
       description: |
         Route publique. Niveau 1 : appel direct à TMDB.
         Niveau 2 : cache LRU (TTL ~10 min, clé basée sur `q`) avec log HIT/MISS.
-      x-status: todo
+      x-status: implemented
       parameters:
         - in: query
           name: q
