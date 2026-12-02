@@ -53,3 +53,51 @@ describe('GET /movies/search', () => {
     expect(res.status).toBe(500);
   });
 });
+
+describe('GET /movies/:type/:id', () => {
+  it('renvoie la fiche puis la met en cache', async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json({
+        id: 603,
+        title: 'Matrix',
+        genres: [{ name: 'Action' }],
+        runtime: 136,
+        credits: {
+          crew: [{ job: 'Director', name: 'Lana Wachowski' }],
+          cast: [{ name: 'Keanu Reeves', character: 'Neo', profile_path: null }],
+        },
+      })
+    );
+
+    const first = await request(app).get('/movies/movie/603');
+    const second = await request(app).get('/movies/movie/603');
+
+    expect(first.status).toBe(200);
+    expect(first.body).toMatchObject({
+      tmdbId: 603,
+      type: 'movie',
+      title: 'Matrix',
+      runtime: 136,
+      genres: ['Action'],
+      directors: ['Lana Wachowski'],
+      cast: [{ name: 'Keanu Reeves', character: 'Neo', profilePath: null }],
+    });
+    expect(second.body).toEqual(first.body);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('renvoie 404 si TMDB ne connaît pas l\'œuvre', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('', { status: 404 }));
+
+    const res = await request(app).get('/movies/tv/999999');
+
+    expect(res.status).toBe(404);
+    expect(res.body.error.code).toBe('MEDIA_NOT_FOUND');
+  });
+
+  it.each(['/movies/book/1', '/movies/movie/abc', '/movies/movie/0'])('renvoie 400 pour %s', async (url) => {
+    const res = await request(app).get(url);
+
+    expect(res.status).toBe(400);
+  });
+});

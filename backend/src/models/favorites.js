@@ -72,4 +72,21 @@ async function removeFavorite(favoriteId, userId) {
   return rowCount > 0;
 }
 
-module.exports = { listFavorites, addFavorite, removeFavorite };
+async function updateFavorite(favoriteId, userId, changes) {
+  const fields = ['rating', 'comment'].filter((key) => key in changes);
+  const sets = fields.map((key, i) => `${key} = $${i + 3}`).join(', ');
+  const { rows } = await pool.query(
+    `WITH updated AS (
+       UPDATE favorites SET ${sets}
+       WHERE id = $1 AND user_id = $2
+       RETURNING id, media_id, rating, comment, created_at
+     )
+     SELECT u.id, m.tmdb_id, m.type, u.rating, u.comment, u.created_at
+     FROM updated u
+     JOIN media m ON m.id = u.media_id`,
+    [favoriteId, userId, ...fields.map((key) => changes[key])]
+  );
+  return rows.length === 0 ? null : toFavorite(rows[0]);
+}
+
+module.exports = { listFavorites, addFavorite, removeFavorite, updateFavorite };
