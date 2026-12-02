@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <mask id="ticket">
+      <rect width="64" height="64" fill="#fff"/>
+      <circle cx="22" cy="6" r="5" fill="#000"/>
+      <circle cx="22" cy="58" r="5" fill="#000"/>
+    </mask>
+  </defs>
+  <g mask="url(#ticket)">
+    <rect x="2" y="6" width="60" height="52" fill="#c23a1b"/>
+    <rect x="22" y="6" width="40" height="52" fill="#f3ede1"/>
+  </g>
+  <path d="M22 13v38" stroke="#1a1714" stroke-width="2" stroke-dasharray="3 3"/>
+  <text x="42.5" y="45" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-style="italic" font-weight="700" fill="#1a1714">S</text>
+  <rect x="2" y="6" width="60" height="52" fill="none" stroke="#1a1714" stroke-width="2" mask="url(#ticket)"/>
+</svg>

@@ -1,72 +1,68 @@
 <script setup>
-import { RouterLink, RouterView, useRouter } from 'vue-router'
-import { useAuthStore } from './stores/auth'
+import { nextTick, ref, watch } from 'vue'
+import { RouterView, useRouter } from 'vue-router'
+import AppHeader from '@/components/AppHeader.vue'
+import AppFooter from '@/components/AppFooter.vue'
+import { useAuthStore } from '@/stores/auth'
+import { useFavoritesStore } from '@/stores/favorites'
 
 const auth = useAuthStore()
+const favorites = useFavoritesStore()
 const router = useRouter()
+const main = ref(null)
 
-function logout() {
-  auth.logout()
-  router.push('/')
-}
+watch(
+  () => auth.isLoggedIn,
+  (loggedIn) => {
+    if (loggedIn) favorites.load().catch(() => {})
+  },
+  { immediate: true },
+)
+
+router.afterEach(async (to, from, failure) => {
+  if (failure || !from.name || to.path === from.path) return
+  await nextTick()
+  main.value?.focus({ preventScroll: true })
+})
 </script>
 
 <template>
-  <header class="topbar">
-    <nav class="nav">
-      <RouterLink to="/" class="brand">Seen<span>Flix</span></RouterLink>
-
-      <div class="links">
-        <RouterLink to="/search">Recherche</RouterLink>
-        <RouterLink to="/favorites">Favoris</RouterLink>
-      </div>
-
-      <div class="user">
-        <template v-if="auth.isLoggedIn">
-          <span class="email">{{ auth.email }}</span>
-          <button @click="logout">Déconnexion</button>
-        </template>
-        <RouterLink v-else to="/login" class="login-btn">Connexion</RouterLink>
-      </div>
-    </nav>
-  </header>
-
-  <RouterView />
+  <a href="#contenu" class="skip-link">Aller au contenu</a>
+  <AppHeader />
+  <main id="contenu" ref="main" tabindex="-1" class="main">
+    <RouterView />
+  </main>
+  <AppFooter />
 </template>
 
-<style scoped>
-.topbar {
-  border-bottom: 1px solid var(--border);
-  background: var(--bg);
-}
-.nav {
+<style>
+#app {
   display: flex;
-  align-items: center;
-  gap: 2rem;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 1rem;
+  flex-direction: column;
+  min-height: 100vh;
 }
-.brand {
-  font-size: 1.4rem;
-  font-weight: 800;
-  color: var(--accent);
+
+.main {
+  flex: 1;
+  outline: none;
 }
-.links { display: flex; gap: 1.25rem; }
-.links a { color: var(--muted); }
-.links a:hover,
-.links a.router-link-active { color: var(--text); }
-.user {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
+
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 50;
+  padding: 0.6rem 1rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-ui);
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transform: translateY(-200%);
 }
-.email { color: var(--muted); font-size: 0.9rem; }
-.login-btn {
-  background: var(--accent);
-  padding: 0.45rem 1rem;
-  border-radius: 6px;
-  font-weight: 600;
+
+.skip-link:focus {
+  transform: none;
 }
 </style>

@@ -1,7 +1,11 @@
 import { api } from './client'
 
-// La route GET /movies/search n'est pas encore implémentée côté backend.
-export async function searchMovies(q) {
-  const { data } = await api.get('/movies/search', { params: { q } })
+export async function searchMedia(q, { signal } = {}) {
+  const { data } = await api.get('/movies/search', { params: { q }, signal })
+  return data
+}
+
+export async function getMediaDetails(type, tmdbId) {
+  const { data } = await api.get(`/movies/${type}/${tmdbId}`)
   return data
 }

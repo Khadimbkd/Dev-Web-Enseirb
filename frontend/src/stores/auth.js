@@ -1,34 +1,76 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import * as authApi from '../api/auth'
+import * as authApi from '@/api/auth'
+
+const KEYS = ['accessToken', 'refreshToken', 'email']
+
+function read(key) {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function write(key, value) {
+  try {
+    if (value) localStorage.setItem(key, value)
+    else localStorage.removeItem(key)
+  } catch {
+    /* stockage indisponible (navigation privée stricte) : la session reste en mémoire */
+  }
+}
 
 export const useAuthStore = defineStore('auth', () => {
-    const token = ref(localStorage.getItem('accessToken'))
-    const email = ref(localStorage.getItem('email'))
+  const accessToken = ref(read('accessToken'))
+  const refreshToken = ref(read('refreshToken'))
+  const email = ref(read('email'))
 
-    const isLoggedIn = computed(() => !!token.value)
+  const isLoggedIn = computed(() => Boolean(accessToken.value))
 
-    async function login(emailValue, password) {
-        const data = await authApi.login(emailValue, password)
-        token.value = data.accessToken
-        email.value = emailValue
-        localStorage.setItem('accessToken', data.accessToken)
-        localStorage.setItem('refreshToken', data.refreshToken)
-        localStorage.setItem('email', emailValue)
+  function setTokens(tokens) {
+    accessToken.value = tokens.accessToken
+    write('accessToken', tokens.accessToken)
+    if (tokens.refreshToken) {
+      refreshToken.value = tokens.refreshToken
+      write('refreshToken', tokens.refreshToken)
     }
+  }
 
-    async function register(emailValue, password) {
-        await authApi.register(emailValue, password)
-        await login(emailValue, password)
-    }
+  async function login(emailValue, password) {
+    const tokens = await authApi.login(emailValue, password)
+    setTokens(tokens)
+    email.value = emailValue
+    write('email', emailValue)
+  }
 
-    function logout() {
-        token.value = null
-        email.value = null
-        localStorage.removeItem('accessToken')
-        localStorage.removeItem('refreshToken')
-        localStorage.removeItem('email')
-    }
+  async function register(emailValue, password) {
+    await authApi.register(emailValue, password)
+    await login(emailValue, password)
+  }
 
-    return { token, email, isLoggedIn, login, register, logout }
+  function syncFromStorage() {
+    accessToken.value = read('accessToken')
+    refreshToken.value = read('refreshToken')
+    email.value = read('email')
+  }
+
+  function logout() {
+    accessToken.value = null
+    refreshToken.value = null
+    email.value = null
+    KEYS.forEach((key) => write(key, null))
+  }
+
+  return {
+    accessToken,
+    refreshToken,
+    email,
+    isLoggedIn,
+    setTokens,
+    login,
+    register,
+    logout,
+    syncFromStorage,
+  }
 })
