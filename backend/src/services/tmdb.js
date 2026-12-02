@@ -91,8 +91,8 @@ function toDetails(item, type) {
 }
 
 function searchMedia(query) {
-  const key = query.toLowerCase();
-  return cached(key, async () => {
+  // Préfixes distincts : une recherche « movie:603 » ne doit jamais lire une fiche en cache (et inversement).
+  return cached(`search:${query.toLowerCase()}`, async () => {
     const body = await tmdbGet('/search/multi', { query });
     return (body.results || [])
       .filter((item) => item.media_type === 'movie' || item.media_type === 'tv')
@@ -101,7 +101,7 @@ function searchMedia(query) {
 }
 
 function getMediaDetails(type, tmdbId) {
-  return cached(`${type}:${tmdbId}`, async () => {
+  return cached(`details:${type}:${tmdbId}`, async () => {
     const body = await tmdbGet(`/${type}/${tmdbId}`, { append_to_response: 'credits' });
     return toDetails(body, type);
   });
