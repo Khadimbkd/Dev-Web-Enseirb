@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test:unit": "vitest",
+    "test:coverage": "vitest run --coverage",
     "format": "prettier --write --experimental-cli src/"
   },
   "dependencies": {
@@ -21,6 +22,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.11",
+    "@vitest/coverage-v8": "^4.1.12",
     "@vue/test-utils": "^2.5.0",
     "jsdom": "^30.0.1",
     "prettier": "3.9.6",
