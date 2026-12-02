@@ -54,6 +54,7 @@ Exemple de `DATABASE_URL` sans mot de passe : `postgres://votre_utilisateur@loca
 | Table | Contenu |
 |---|---|
 | `users` | `id`, `email` (unique), `password_hash` (bcrypt), `created_at` |
+| `refresh_tokens` | `id` (UUID), `user_id`, `expires_at` : refresh tokens encore valides |
 | `media` | film ou série TMDB : `id`, `tmdb_id`, `type` (`movie` / `tv`), unique sur (`tmdb_id`, `type`) |
 | `favorites` | `id`, `user_id`, `media_id`, `rating` (1 à 5, optionnel), `comment` (optionnel), `created_at`, unique sur (`user_id`, `media_id`) |
 

@@ -17,7 +17,7 @@ async function reset() {
     console.log(`Réinitialisation de la base "${rows[0].name}"...`);
 
     await client.query('BEGIN');
-    await client.query('DROP TABLE IF EXISTS favorites, media, users CASCADE');
+    await client.query('DROP TABLE IF EXISTS refresh_tokens, favorites, media, users CASCADE');
     await client.query(schema);
     await client.query('COMMIT');
 

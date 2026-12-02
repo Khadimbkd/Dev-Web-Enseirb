@@ -1,10 +1,11 @@
 const express = require('express');
 const { z } = require('zod');
 const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
 const { httpError } = require('../utils/httpError');
 const { isUniqueViolation } = require('../utils/dbErrors');
 const { createUser, findUserByEmail } = require('../models/users');
+const { issueTokens, rotateTokens } = require('../services/tokens');
+const { validationError } = require('../utils/validationError');
 
 const router = express.Router();
 
@@ -15,10 +16,7 @@ const credentialsSchema = z.object({
 
 function validateCredentials(req, res, next) {
   const result = credentialsSchema.safeParse(req.body);
-  if (!result.success) {
-    const message = result.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
-    return next(httpError(400, 'VALIDATION_ERROR', message));
-  }
+  if (!result.success) return next(validationError(result.error));
   req.body = result.data;
   next();
 }
@@ -47,12 +45,17 @@ router.post('/login', validateCredentials, async (req, res, next) => {
     return next(httpError(401, 'INVALID_CREDENTIALS', 'Identifiants invalides'));
   }
 
-  const accessToken = jwt.sign({ sub: user.id }, process.env.JWT_ACCESS_SECRET, { expiresIn: '15m' });
-  res.json({ accessToken });
+  res.json(await issueTokens(user.id));
 });
 
-router.post('/refresh', (req, res) => {
-  //
+const refreshSchema = z.object({
+  refreshToken: z.string().min(1),
+});
+
+router.post('/refresh', async (req, res, next) => {
+  const result = refreshSchema.safeParse(req.body);
+  if (!result.success) return next(validationError(result.error));
+  res.json(await rotateTokens(result.data.refreshToken));
 });
 
 module.exports = router;

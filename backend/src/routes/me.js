@@ -3,6 +3,7 @@ const { z } = require('zod');
 const requireAuth = require('../middlewares/requireAuth');
 const { httpError } = require('../utils/httpError');
 const { isUniqueViolation } = require('../utils/dbErrors');
+const { validationError } = require('../utils/validationError');
 const { listFavorites, addFavorite, removeFavorite } = require('../models/favorites');
 
 const router = express.Router();
@@ -23,13 +24,6 @@ const favoriteIdSchema = z
   .regex(/^\d+$/, 'Identifiant invalide')
   .transform(Number)
   .pipe(z.number().int().positive().max(MAX_INT));
-
-function validationError(zodError) {
-  const message = zodError.issues
-    .map((i) => (i.path.length ? `${i.path.join('.')}: ${i.message}` : i.message))
-    .join('; ');
-  return httpError(400, 'VALIDATION_ERROR', message);
-}
 
 function validateFavoriteInput(req, res, next) {
   const result = favoriteInputSchema.safeParse(req.body);
