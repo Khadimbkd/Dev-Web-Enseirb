@@ -95,6 +95,19 @@ describe('GET /movies/:type/:id', () => {
     expect(res.body.error.code).toBe('MEDIA_NOT_FOUND');
   });
 
+  it('ne partage pas le cache avec une recherche portant le même texte', async () => {
+    const fetch = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(Response.json({ id: 603, title: 'Matrix' }))
+      .mockResolvedValueOnce(Response.json(tmdbBody));
+
+    await request(app).get('/movies/movie/603');
+    const search = await request(app).get('/movies/search?q=movie:603');
+
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(Array.isArray(search.body)).toBe(true);
+  });
+
   it.each(['/movies/book/1', '/movies/movie/abc', '/movies/movie/0'])('renvoie 400 pour %s', async (url) => {
     const res = await request(app).get(url);
 

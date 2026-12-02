@@ -72,7 +72,7 @@ flowchart LR
 
 **Authentification.** Les mots de passe sont hachés avec bcrypt. `/auth/login` renvoie un *access token* JWT (15 min) et un *refresh token* (7 jours) enregistré en base. `/auth/refresh` applique une **rotation** : l’ancien refresh token est supprimé, il ne peut servir qu’une fois. Côté client, une requête qui reçoit un 401 déclenche un seul renouvellement partagé, puis est rejouée.
 
-**Cache TMDB.** Les recherches (clé : le mot-clé en minuscules) et les fiches (clé : `type:id`) sont gardées 10 minutes dans un cache LRU. Chaque accès est journalisé :
+**Cache TMDB.** Les recherches (clé : `search:<mot-clé en minuscules>`) et les fiches (clé : `details:<type>:<id>`) sont gardées 10 minutes dans un cache LRU. Chaque accès est journalisé :
 
 ```
 Cache MISS "matrix"
