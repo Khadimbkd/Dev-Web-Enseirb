@@ -230,7 +230,7 @@ const facts = computed(() => {
   grid-template-rows: auto auto 1fr;
   grid-template-areas:
     'poster head'
-    'poster body'
+    'billet head'
     'billet body';
   gap: 2rem clamp(2rem, 5vw, 4.5rem);
 }
