@@ -37,8 +37,8 @@ const facts = computed(() => {
   <article class="ticket" :class="{ 'ticket--compact': compact }">
     <div class="ticket__stub" aria-hidden="true">
       <span class="ticket__admit">Admis</span>
-      <span class="ticket__number mono">N°&nbsp;{{ padIndex(index) }}</span>
-      <span class="ticket__date mono">{{ formatStampDate(favorite.createdAt) }}</span>
+      <span class="ticket__number meta">N°&nbsp;{{ padIndex(index) }}</span>
+      <span class="ticket__date meta">{{ formatStampDate(favorite.createdAt) }}</span>
     </div>
 
     <div class="ticket__body">
@@ -54,7 +54,7 @@ const facts = computed(() => {
       </RouterLink>
 
       <div class="ticket__main">
-        <p class="ticket__facts mono">
+        <p class="ticket__facts meta">
           <span class="visually-hidden"
             >Billet n°&nbsp;{{ index }}, ajouté le {{ formatStampDate(favorite.createdAt) }}.</span
           >
@@ -141,7 +141,7 @@ const facts = computed(() => {
 
 .ticket__number {
   font-size: var(--step--1);
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
 }
 
 .ticket__date {
@@ -173,9 +173,6 @@ const facts = computed(() => {
 }
 
 .ticket__facts {
-  font-size: var(--step--2);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   color: var(--ink-soft);
 }
 

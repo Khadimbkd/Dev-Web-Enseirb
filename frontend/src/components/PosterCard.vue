@@ -23,7 +23,7 @@ const isFavorite = computed(() => Boolean(favorites.find(props.item.type, props.
 
 <template>
   <article class="cell">
-    <div class="cell__head mono">
+    <div class="cell__head meta">
       <span>N°&nbsp;{{ padIndex(index) }}</span>
       <span
         >{{ typeLabel(item.type) }}<template v-if="year"> · {{ year }}</template></span
@@ -69,9 +69,6 @@ const isFavorite = computed(() => Boolean(favorites.find(props.item.type, props.
   justify-content: space-between;
   gap: 0.5rem;
   color: var(--ink-soft);
-  font-size: var(--step--2);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
 
 .cell__poster {

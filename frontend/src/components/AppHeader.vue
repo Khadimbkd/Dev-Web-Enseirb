@@ -30,30 +30,28 @@ function logout() {
 </script>
 
 <template>
-  <div class="dateline page mono">
+  <div class="dateline page">
     <span class="dateline__edition">Édition du {{ edition }}</span>
     <span>N°&nbsp;{{ issue }}</span>
-    <span class="dateline__price">Entrée libre</span>
   </div>
 
   <header class="masthead">
     <div class="masthead__inner page">
       <RouterLink to="/" class="wordmark" aria-label="SeenFlix, retour à l’accueil">
         <span class="wordmark__name">Seen<em>Flix</em></span>
-        <span class="wordmark__tag mono">ciné-carnet</span>
       </RouterLink>
 
       <nav class="nav" aria-label="Navigation principale">
         <RouterLink :to="{ name: 'search' }" class="nav__link">Chercher</RouterLink>
         <RouterLink v-if="auth.isLoggedIn" :to="{ name: 'favorites' }" class="nav__link">
           Mes favoris
-          <span v-if="favorites.status === 'ready'" class="nav__count mono">
+          <span v-if="favorites.status === 'ready'" class="nav__count meta">
             {{ favorites.count }}<span class="visually-hidden">&nbsp;billets</span>
           </span>
         </RouterLink>
 
         <div v-if="auth.isLoggedIn" class="nav__account">
-          <span class="nav__email mono" :title="auth.email">{{ auth.email }}</span>
+          <span class="nav__email meta" :title="auth.email">{{ auth.email }}</span>
           <button type="button" class="btn btn--quiet" @click="logout">Déconnexion</button>
         </div>
         <div v-else class="nav__account">
@@ -74,10 +72,10 @@ function logout() {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  padding-block: 0.5rem;
-  font-size: var(--step--2);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  padding-block: 0.45rem;
+  font-family: var(--font-display);
+  font-size: var(--step--1);
+  line-height: 1.4;
   color: var(--ink-soft);
 }
 
@@ -87,7 +85,7 @@ function logout() {
   z-index: 20;
   background: var(--paper);
   border-top: var(--rule);
-  border-bottom: 4px double var(--ink);
+  border-bottom: var(--rule);
 }
 
 .masthead__inner {
@@ -125,13 +123,6 @@ function logout() {
     'SOFT' 100,
     'WONK' 1,
     'opsz' 144;
-}
-
-.wordmark__tag {
-  font-size: var(--step--2);
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--ink-soft);
 }
 
 .nav {
@@ -207,10 +198,6 @@ function logout() {
 }
 
 @media (max-width: 48rem) {
-  .dateline__price {
-    display: none;
-  }
-
   .nav__email {
     display: none;
   }

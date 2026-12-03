@@ -4,7 +4,6 @@ import { useRouter } from 'vue-router'
 import SearchLine from '@/components/SearchLine.vue'
 import ProgrammeMarquee from '@/components/ProgrammeMarquee.vue'
 import TicketStub from '@/components/TicketStub.vue'
-import StampBadge from '@/components/StampBadge.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useFavoritesStore } from '@/stores/favorites'
 import { useMediaStore } from '@/stores/media'
@@ -38,17 +37,14 @@ const programme = [
 
 const steps = [
   {
-    time: '00:00',
     title: 'Chercher',
-    text: 'Un mot du titre suffit. SeenFlix interroge TMDB et dresse la planche contact des films et séries correspondants.',
+    text: 'Un mot du titre suffit. SeenFlix interroge TMDB et affiche les films et séries correspondants.',
   },
   {
-    time: '00:02',
     title: 'Ouvrir la fiche',
     text: 'Affiche, réalisation, distribution, durée, synopsis : la fiche technique complète, comme dans un programme de salle.',
   },
   {
-    time: '00:05',
     title: 'Garder le billet',
     text: 'Ajoutez l’œuvre à votre carnet, poinçonnez une note sur cinq et griffonnez une annotation pour vous en souvenir.',
   },
@@ -69,10 +65,6 @@ watch(
   <div class="home">
     <section class="hero page" aria-labelledby="hero-title">
       <div class="hero__copy">
-        <p class="kicker">
-          <span>N°&nbsp;01</span>
-          <span>Le carnet du cinéphile</span>
-        </p>
         <h1 id="hero-title" class="hero__title">
           Tout ce que vous avez <em>vu</em>, consigné à l’encre.
         </h1>
@@ -82,39 +74,14 @@ watch(
         </p>
         <SearchLine v-model="query" class="hero__search" @submit="search" />
       </div>
-
-      <aside class="hero__aside" aria-label="En bref">
-        <StampBadge tone="teal" :tilt="6" class="hero__stamp">Séance permanente</StampBadge>
-        <dl class="hero__facts">
-          <div>
-            <dt class="label">Catalogue</dt>
-            <dd>Films et séries de TMDB</dd>
-          </div>
-          <div>
-            <dt class="label">Carnet</dt>
-            <dd>Notes sur cinq, annotations</dd>
-          </div>
-          <div>
-            <dt class="label">Tarif</dt>
-            <dd>Gratuit, sur simple inscription</dd>
-          </div>
-        </dl>
-      </aside>
     </section>
 
     <ProgrammeMarquee label="Au programme" :items="programme" />
 
     <section class="howto page" aria-labelledby="howto-title">
-      <h2 id="howto-title" class="kicker howto__kicker">
-        <span>N°&nbsp;02</span>
-        <span>Mode d’emploi</span>
-      </h2>
+      <h2 id="howto-title" class="visually-hidden">Mode d’emploi</h2>
       <ol class="howto__list">
-        <li v-for="(step, i) in steps" :key="step.title" class="howto__step">
-          <p class="howto__reel mono">
-            <span>Bobine&nbsp;{{ i + 1 }}</span>
-            <span class="howto__time">{{ step.time }}</span>
-          </p>
+        <li v-for="step in steps" :key="step.title" class="howto__step">
           <h3 class="howto__title">{{ step.title }}</h3>
           <p class="howto__text">{{ step.text }}</p>
         </li>
@@ -122,11 +89,6 @@ watch(
     </section>
 
     <section class="carnet page" aria-labelledby="carnet-title">
-      <p class="kicker">
-        <span>N°&nbsp;03</span>
-        <span>{{ auth.isLoggedIn ? 'Votre carnet' : 'Carte d’adhérent' }}</span>
-      </p>
-
       <div v-if="auth.isLoggedIn" class="carnet__grid">
         <div class="carnet__intro">
           <h2 id="carnet-title" class="carnet__title">
@@ -185,10 +147,11 @@ watch(
 }
 
 .hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem);
-  gap: 2rem clamp(2rem, 6vw, 5rem);
-  padding-top: clamp(2rem, 6vw, 4.5rem);
+  padding-top: clamp(2.5rem, 7vw, 5.5rem);
+}
+
+.hero__copy {
+  max-width: 62rem;
 }
 
 .hero__copy {
@@ -228,47 +191,6 @@ watch(
   margin-top: 0.5rem;
 }
 
-.hero__aside {
-  position: relative;
-  align-self: end;
-  padding: 1.5rem 0 0 1.5rem;
-  border-left: var(--rule);
-}
-
-.hero__stamp {
-  position: absolute;
-  top: -1.2rem;
-  right: 0;
-}
-
-.hero__facts {
-  display: grid;
-  gap: 1.1rem;
-  margin: 0;
-}
-
-.hero__facts div {
-  display: grid;
-  gap: 0.2rem;
-  padding-bottom: 1rem;
-  border-bottom: var(--hairline);
-}
-
-.hero__facts dt {
-  color: var(--ink-soft);
-}
-
-.hero__facts dd {
-  margin: 0;
-  font-size: var(--step-1);
-  font-style: italic;
-}
-
-.howto__kicker {
-  font-weight: 400;
-  line-height: inherit;
-}
-
 .howto__list {
   margin: 0;
   padding: 0;
@@ -277,26 +199,11 @@ watch(
 
 .howto__step {
   display: grid;
-  grid-template-columns: minmax(7rem, 10rem) minmax(0, 1fr) minmax(0, 1.2fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   align-items: baseline;
   gap: 0.5rem clamp(1rem, 3vw, 2.5rem);
   padding: 1.25rem 0;
   border-bottom: var(--hairline);
-}
-
-.howto__reel {
-  display: grid;
-  gap: 0.15rem;
-  font-size: var(--step--2);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-
-.howto__time {
-  font-size: var(--step-0);
-  letter-spacing: 0.04em;
-  color: var(--signal);
 }
 
 .howto__title {
@@ -326,7 +233,6 @@ watch(
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
   gap: 2rem clamp(2rem, 6vw, 5rem);
-  padding-top: 1.75rem;
 }
 
 .carnet__intro {
@@ -366,24 +272,12 @@ watch(
 }
 
 @media (max-width: 56rem) {
-  .hero {
-    grid-template-columns: 1fr;
-  }
-
-  .hero__aside {
-    max-width: 26rem;
-  }
-
   .howto__step {
-    grid-template-columns: 5.5rem minmax(0, 1fr);
+    grid-template-columns: 1fr;
   }
 
   .howto__title::after {
     display: none;
-  }
-
-  .howto__text {
-    grid-column: 2;
   }
 
   .carnet__grid {

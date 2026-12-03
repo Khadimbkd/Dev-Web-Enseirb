@@ -47,7 +47,7 @@ describe('SearchView', () => {
     expect(searchMedia).toHaveBeenCalledWith('matrix', expect.objectContaining({ signal: expect.any(AbortSignal) }))
     expect(wrapper.findAll('.cell')).toHaveLength(2)
     expect(plain(wrapper.find('.search__summary').text())).toBe('2 résultats pour « matrix ».')
-    expect(wrapper.find('#search-title, .search__title').text()).toContain('Planche contact')
+    expect(wrapper.find('#search-title, .search__title').text()).toContain('Résultats de la recherche')
     expect(wrapper.find('input[type="search"]').element.value).toBe('matrix')
   })
 

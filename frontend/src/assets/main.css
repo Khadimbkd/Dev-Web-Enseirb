@@ -25,7 +25,6 @@
 
   --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
   --font-ui: 'Archivo Narrow Variable', 'Arial Narrow', 'Helvetica Neue', sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   --step--2: 0.75rem;
   --step--1: 0.8125rem;
@@ -187,11 +186,12 @@ textarea {
   line-height: 1.2;
 }
 
-.mono {
-  font-family: var(--font-mono);
+.meta {
+  font-family: var(--font-ui);
   font-size: var(--step--1);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
 }
 
 .muted {
@@ -202,12 +202,10 @@ textarea {
   display: flex;
   align-items: baseline;
   gap: 0.75rem;
-  padding-bottom: 0.5rem;
-  border-bottom: var(--rule);
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: var(--step--1);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-weight: 500;
+  color: var(--ink-soft);
 }
 
 .kicker > :last-child:not(:first-child) {

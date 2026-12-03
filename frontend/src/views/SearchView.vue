@@ -99,18 +99,16 @@ onBeforeUnmount(() => {
 <template>
   <div class="search page">
     <header class="search__head">
-      <p class="kicker">
-        <span>Recherche</span>
-        <span>Films &amp; séries · source TMDB</span>
-      </p>
       <h1 class="search__title">
         <template v-if="routeQuery">
-          Planche contact<span class="visually-hidden"> pour «&nbsp;{{ routeQuery }}&nbsp;»</span>
+          Résultats de la recherche<span class="visually-hidden">
+            pour «&nbsp;{{ routeQuery }}&nbsp;»</span
+          >
         </template>
         <template v-else>Que voulez-vous revoir&nbsp;?</template>
       </h1>
       <SearchLine v-model="input" :busy="status === 'loading'" @submit="go" />
-      <p class="search__summary mono" role="status" aria-live="polite">{{ summary }}</p>
+      <p class="search__summary meta" role="status" aria-live="polite">{{ summary }}</p>
     </header>
 
     <p
@@ -165,12 +163,12 @@ onBeforeUnmount(() => {
     </template>
 
     <section v-else class="search__ideas" aria-labelledby="ideas-title">
-      <h2 id="ideas-title" class="label">Pistes pour commencer</h2>
+      <h2 id="ideas-title" class="search__ideas-title">Pistes pour commencer</h2>
       <ul>
-        <li v-for="(idea, i) in suggestions" :key="idea">
+        <li v-for="idea in suggestions" :key="idea">
           <RouterLink :to="{ name: 'search', query: { q: idea } }">
-            <span class="mono" aria-hidden="true">{{ String(i + 1).padStart(2, '0') }}</span>
             {{ idea }}
+            <span class="arrow" aria-hidden="true">→</span>
           </RouterLink>
         </li>
       </ul>
@@ -199,15 +197,15 @@ onBeforeUnmount(() => {
 .search__summary {
   min-height: 1.5em;
   color: var(--ink-soft);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: var(--step--2);
 }
 
 .search__visitor {
   max-width: 48rem;
 }
 
+/* Les filets sont tracés par l’outline de chaque case (peint après les fonds) :
+   une case vide en fin de planche laisse voir un fond hachuré discret au lieu
+   d’un bloc de la couleur des filets. */
 .sheet {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
@@ -215,7 +213,10 @@ onBeforeUnmount(() => {
   margin: 0;
   padding: 1px;
   list-style: none;
-  background: var(--ink);
+  outline: 1px solid var(--ink);
+  outline-offset: -1px;
+  background-color: var(--paper);
+  background-image: repeating-linear-gradient(-45deg, var(--ink-ghost) 0 1px, transparent 1px 9px);
 }
 
 @media (max-width: 34rem) {
@@ -226,6 +227,8 @@ onBeforeUnmount(() => {
 
 .sheet > li {
   min-width: 0;
+  outline: 1px solid var(--ink);
+  background: var(--paper);
 }
 
 .sheet__skeleton {
@@ -252,7 +255,10 @@ onBeforeUnmount(() => {
   max-width: 40rem;
 }
 
-.search__ideas h2 {
+.search__ideas-title {
+  font-size: var(--step-1);
+  font-style: italic;
+  font-weight: 400;
   color: var(--ink-soft);
 }
 
@@ -260,21 +266,29 @@ onBeforeUnmount(() => {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: var(--rule);
 }
 
 .search__ideas a {
   display: flex;
   align-items: baseline;
+  justify-content: space-between;
   gap: 1.25rem;
-  padding: 0.75rem 0;
+  padding: 0.7rem 0;
   border-bottom: var(--hairline);
   font-size: var(--step-2);
-  font-style: italic;
   text-decoration: none;
   transition:
     padding 0.25s var(--ease-out),
     color 0.2s;
+}
+
+.search__ideas .arrow {
+  color: var(--signal);
+  opacity: 0;
+  transform: translateX(-0.5rem);
+  transition:
+    opacity 0.2s,
+    transform 0.25s var(--ease-out);
 }
 
 .search__ideas a:hover,
@@ -283,8 +297,9 @@ onBeforeUnmount(() => {
   color: var(--signal);
 }
 
-.search__ideas .mono {
-  font-style: normal;
-  color: var(--ink-soft);
+.search__ideas a:hover .arrow,
+.search__ideas a:focus-visible .arrow {
+  opacity: 1;
+  transform: none;
 }
 </style>

@@ -81,7 +81,7 @@ describe('FavoritesView : états', () => {
 
     expect(shownTitles(wrapper)).toEqual(['Inception', 'Breaking Bad', 'Matrix'])
     expect(plain(wrapper.find('.carnet__count').text())).toBe('3 billets')
-    expect(plain(wrapper.find('.kicker').text())).toContain('2 films · 1 série')
+    expect(wrapper.findAll('.toolbar__chip-count').map((n) => n.text())).toEqual(['3', '2', '1'])
     expect(wrapper.findAll('.ticket__number').map((n) => n.text().slice(-2))).toEqual(['03', '02', '01'])
   })
 

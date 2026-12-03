@@ -105,7 +105,7 @@ const facts = computed(() => {
           alt=""
           class="media__backdrop"
         />
-        <figcaption class="media__caption mono">
+        <figcaption class="media__caption meta">
           Photogramme · {{ item.title
           }}<template v-if="yearOf(item.releaseDate)"> · {{ yearOf(item.releaseDate) }}</template>
         </figcaption>
@@ -217,9 +217,6 @@ const facts = computed(() => {
   background: var(--paper);
   border-top: var(--rule);
   border-left: var(--rule);
-  font-size: var(--step--2);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   white-space: nowrap;
   text-overflow: ellipsis;
 }

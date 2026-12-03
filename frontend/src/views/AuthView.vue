@@ -74,10 +74,6 @@ async function submit() {
 <template>
   <div class="auth page">
     <section class="auth__intro">
-      <p class="kicker">
-        <span>Guichet</span>
-        <span>{{ isLogin ? 'Connexion' : 'Inscription' }}</span>
-      </p>
       <h1 class="auth__title">
         <template v-if="isLogin">Bon retour <em>parmi nous</em>.</template>
         <template v-else>Votre carte <em>d’adhérent</em>.</template>
@@ -96,8 +92,8 @@ async function submit() {
 
     <section class="card" aria-labelledby="card-title">
       <header class="card__head">
-        <span class="mono">SeenFlix · ciné-club</span>
-        <span class="mono">Carte n°&nbsp;<span class="card__blank" aria-hidden="true"></span></span>
+        <span class="meta">SeenFlix · ciné-club</span>
+        <span class="meta">Carte n°&nbsp;<span class="card__blank" aria-hidden="true"></span></span>
       </header>
 
       <nav class="card__tabs" aria-label="Choisir le formulaire">
@@ -149,7 +145,7 @@ async function submit() {
             <label for="auth-password" class="label">Mot de passe</label>
             <button
               type="button"
-              class="card__reveal mono"
+              class="card__reveal meta"
               :aria-pressed="showPassword"
               @click="showPassword = !showPassword"
             >
@@ -205,7 +201,7 @@ async function submit() {
       <footer v-if="isLogin" class="card__demo">
         <p>
           <span class="label">Compte de démonstration</span>
-          <span class="mono">alice@example.org · Passw0rd!</span>
+          <span class="meta">alice@example.org · Passw0rd!</span>
         </p>
         <button type="button" class="btn btn--quiet" @click="useDemo">Remplir</button>
       </footer>
@@ -264,9 +260,6 @@ async function submit() {
   padding: 0.6rem 1rem;
   background: var(--ink);
   color: var(--paper);
-  font-size: var(--step--2);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
 }
 
 .card__blank {
@@ -326,9 +319,6 @@ async function submit() {
   padding: 0.2rem 0;
   border: 0;
   background: none;
-  font-size: var(--step--2);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   color: var(--ink-soft);
   cursor: pointer;
   text-decoration: underline dotted;

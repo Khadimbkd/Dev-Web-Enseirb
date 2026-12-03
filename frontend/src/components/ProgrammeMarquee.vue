@@ -28,7 +28,7 @@ const paused = ref(false)
         <li v-for="item in items" :key="item.title" class="marquee__item">
           <RouterLink :to="{ name: 'search', query: { q: item.title } }">
             <span class="marquee__title">{{ item.title }}</span>
-            <span class="marquee__meta mono">{{ item.meta }}</span>
+            <span class="marquee__meta meta">{{ item.meta }}</span>
           </RouterLink>
         </li>
       </ul>
@@ -36,7 +36,7 @@ const paused = ref(false)
         <li v-for="item in items" :key="item.title" class="marquee__item">
           <RouterLink :to="{ name: 'search', query: { q: item.title } }" tabindex="-1">
             <span class="marquee__title">{{ item.title }}</span>
-            <span class="marquee__meta mono">{{ item.meta }}</span>
+            <span class="marquee__meta meta">{{ item.meta }}</span>
           </RouterLink>
         </li>
       </ul>
