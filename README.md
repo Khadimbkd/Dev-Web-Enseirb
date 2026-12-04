@@ -190,8 +190,8 @@ psql "$DATABASE_URL"     # puis \dt, \d favorites, SELECT * FROM users; …
 
 | Partie | Outil | Résultat |
 |---|---|---|
-| Backend | Vitest + Supertest (base et TMDB simulées) | 57 tests, **96 %** des lignes couvertes |
-| Frontend | Vitest + Vue Test Utils (jsdom) | 214 tests, **97,7 %** des instructions couvertes |
+| Backend | Vitest + Supertest (base et TMDB simulées) | 58 tests, **96 %** des lignes couvertes |
+| Frontend | Vitest + Vue Test Utils (jsdom) | 214 tests, **97,8 %** des instructions couvertes |
 
 Côté backend, les tests couvrent l’inscription, la connexion et la rotation des refresh tokens, les routes de favoris (validation, 401, 404, 409), la recherche et le cache. Côté frontend : la session, le renouvellement automatique du jeton, les stores (favoris, fiches), les gardes du routeur, les composants, les six vues (formulaires, recherche, favoris avec filtres et annulation du retrait, fiche), la notation au clavier et le nettoyage des redirections.
 
