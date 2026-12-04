@@ -113,12 +113,6 @@ onBeforeUnmount(() => clearTimeout(undoTimer))
 <template>
   <div class="carnet page">
     <header class="carnet__head">
-      <p class="kicker">
-        <span>Mes favoris</span>
-        <span v-if="favorites.status === 'ready'">
-          {{ plural(counts.movie, 'film') }} · {{ plural(counts.tv, 'série') }}
-        </span>
-      </p>
       <h1 ref="heading" class="carnet__title" tabindex="-1">
         Mon carnet
         <span v-if="favorites.status === 'ready'" class="carnet__count">
@@ -173,7 +167,7 @@ onBeforeUnmount(() => clearTimeout(undoTimer))
           <label v-for="(label, key) in FILTERS" :key="key" class="toolbar__chip">
             <input v-model="type" type="radio" name="type" :value="key" class="visually-hidden" />
             <span>{{ label }}</span>
-            <span class="mono toolbar__chip-count">{{ counts[key] }}</span>
+            <span class="meta toolbar__chip-count">{{ counts[key] }}</span>
           </label>
         </fieldset>
 

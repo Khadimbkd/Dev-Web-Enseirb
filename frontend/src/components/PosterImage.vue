@@ -35,9 +35,9 @@ const src = computed(() => (failed.value ? null : imageUrl(props.path, props.siz
       @error="failed = true"
     />
     <div v-else class="poster__blank" role="img" :aria-label="`Affiche indisponible pour ${title}`">
-      <span class="poster__brand mono" aria-hidden="true">SeenFlix présente</span>
+      <span class="poster__brand meta" aria-hidden="true">SeenFlix présente</span>
       <span class="poster__title" aria-hidden="true">{{ title || 'Sans titre' }}</span>
-      <span v-if="caption" class="poster__caption mono" aria-hidden="true">{{ caption }}</span>
+      <span v-if="caption" class="poster__caption meta" aria-hidden="true">{{ caption }}</span>
     </div>
   </div>
 </template>

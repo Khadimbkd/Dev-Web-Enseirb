@@ -76,7 +76,6 @@ const id = useId()
   outline: none;
   border-bottom-color: var(--signal);
   box-shadow: 0 2px 0 var(--signal);
-  background: linear-gradient(transparent 70%, var(--ink-ghost) 70%);
 }
 .search-line__input::-webkit-search-cancel-button {
   cursor: pointer;

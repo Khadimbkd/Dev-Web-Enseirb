@@ -146,7 +146,7 @@ function onKeydown(event) {
         <div class="notes__actions">
           <span
             :id="`${id}-counter`"
-            class="mono notes__counter"
+            class="meta notes__counter"
             :class="{ 'notes__counter--low': remaining <= 40 }"
           >
             {{ draft.length }}&nbsp;/&nbsp;{{ MAX_COMMENT }}

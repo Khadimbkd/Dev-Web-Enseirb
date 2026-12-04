@@ -4,11 +4,6 @@ import StampBadge from '@/components/StampBadge.vue'
 
 <template>
   <div class="lost page">
-    <p class="kicker">
-      <span>Erreur 404</span>
-      <span>Bobine égarée</span>
-    </p>
-
     <div class="lost__body">
       <p class="lost__code" aria-hidden="true">
         4<span>0</span>4
