@@ -55,13 +55,7 @@ L’interface reprend l’esthétique d’un programme de ciné-club imprimé : 
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    U[Navigateur] -->|SPA Vue 3| F[Frontend<br/>Vite · Pinia · Vue Router · Axios]
-    F -->|REST + JWT| B[Backend<br/>Node.js · Express]
-    B -->|pg, requêtes paramétrées| D[(PostgreSQL)]
-    B -->|HTTP + cache LRU 10 min| T[API TMDB]
-```
+![Architecture de SeenFlix : navigateur, frontend Vue, backend Express, PostgreSQL, API TMDB et CI GitHub Actions](docs/architecture.png)
 
 | Couche | Choix | Pourquoi |
 |---|---|---|
